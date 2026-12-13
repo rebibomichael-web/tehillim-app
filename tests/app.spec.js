@@ -448,6 +448,55 @@ test('builds the masculine booklet, title excluded from the spelling', async ({ 
   expect(jumpCount).toBeGreaterThan(2);
 });
 
+test('follows the graveside order, with Kaddish only when the minyan switch is on', async ({ page }) => {
+  async function headings() {
+    return page.locator('#book h1').evaluateAll((els) => els.map((el) => el.childNodes[0].textContent.trim()));
+  }
+  await page.locator('#name').fill('דוד');
+  await page.getByRole('button', { name: 'זָכָר' }).click();
+  await page.locator('#next1').click();
+  await expect(page.locator('#s3')).toBeVisible();
+  const off = await headings();
+  expect(off.map((t) => t[0])).toEqual(['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ט']);
+  expect(off[1]).toContain('עַל הַמַּצֵּבָה');
+  expect(off[2]).toContain('הֲנָחַת אֶבֶן');
+  expect(off[3]).toContain('תְּהִלִּים');
+  expect(off[7]).toContain('לפני היציאה');
+  const book = page.locator('#book');
+  await expect(book).toContainText('Some have the custom to wash their hands before entering the cemetery (no bracha).');
+  await expect(book).toContainText('The stone may be placed now or just before leaving.');
+  await expect(book).toContainText('תִּשְׁכַּב בְּשָׁלוֹם');
+  await expect(book).not.toContainText('תִּשְׁכְּבִי');
+  await expect(book).not.toContainText('קַדִּישׁ יָתוֹם');
+  await expect(book).toContainText('לפני היציאה נוהגים לתלוש מעט עשב');
+  await expect(book).toContainText('לאחר היציאה מתחום בית העלמין, נוטלים ידיים.');
+  const plain = await book.innerText();
+  const monument = plain.indexOf('עַל הַמַּצֵּבָה');
+  const stone = plain.indexOf('הֲנָחַת אֶבֶן');
+  expect(plain.slice(monument, stone)).not.toContain('תִּשְׁכַּב');
+  expect(plain.indexOf('אֵל מָלֵא')).toBeLessThan(plain.indexOf('תִּשְׁכַּב'));
+
+  await page.locator('#minyan-book').click();
+  await expect(page.locator('#minyan-book')).toHaveAttribute('aria-pressed', 'true');
+  const on = await headings();
+  expect(on.map((t) => t[0])).toEqual(['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט']);
+  await expect(book).toContainText('יִתְגַּדַּל וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא');
+  await expect(book).toContainText('יְהֵא שְׁמֵהּ רַבָּא מְבָרַךְ לְעָלַם וּלְעָלְמֵי עָלְמַיָּא');
+  await expect(book).toContainText('אָמֵן');
+
+  await page.reload();
+  await expect(page.locator('#minyan')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#name').fill('שרה');
+  await page.getByRole('button', { name: 'נְקֵבָה' }).click();
+  await page.locator('#next1').click();
+  await expect(book).toContainText('תִּשְׁכְּבִי בְּשָׁלוֹם');
+  await expect(book).toContainText('מְנוּחָתָהּ');
+  await expect(book).toContainText('קַדִּישׁ יָתוֹם');
+  await page.locator('#minyan-book').click();
+  await expect(book).not.toContainText('קַדִּישׁ יָתוֹם');
+  await expect(book).toContainText('תִּשְׁכְּבִי בְּשָׁלוֹם');
+});
+
 test('uses feminine grammar and repeats a letter that appears twice', async ({ page }) => {
   await page.locator('#name').fill('בֵּילָא בְּרָכָה');
   await page.getByRole('button', { name: 'נְקֵבָה' }).click();
@@ -555,7 +604,7 @@ test('manifest, icons, and guarded service worker are served', async ({ page }) 
   expect(swText).toContain('only-if-cached');
   expect(swText).toContain("request.method !== 'GET'");
   expect(swText).toContain('url.origin !== self.location.origin');
-  expect(swText).toContain("var CACHE = 'tehillim-v32';");
+  expect(swText).toContain("var CACHE = 'tehillim-v33';");
   expect(swText).toContain('self.skipWaiting()');
   expect(swText).toContain('self.clients.claim()');
   expect(swText).toContain("fetch(event.request, { cache: 'reload' })");
@@ -747,15 +796,16 @@ async function sideGaps(file) {
       if (x < line.minX) line.minX = x;
       if (x + w > line.maxX) line.maxX = x + w;
     }
-    let best = null;
+    let minX = Infinity;
+    let maxX = -Infinity;
     for (const line of lines.values()) {
-      const span = line.maxX - line.minX;
-      if (!best || span > best.span) best = { span, minX: line.minX, maxX: line.maxX };
+      if (line.minX < minX) minX = line.minX;
+      if (line.maxX > maxX) maxX = line.maxX;
     }
     gaps.push({
       page: i,
-      leftMm: mm(best.minX),
-      rightMm: mm(width - best.maxX)
+      leftMm: mm(minX),
+      rightMm: mm(width - maxX)
     });
   }
   return gaps;

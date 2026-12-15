@@ -5,7 +5,7 @@
 */
 'use strict';
 
-var CACHE = 'tehillim-v33';
+var CACHE = 'tehillim-v34';
 var PRECACHE = [
   './',
   './index.html',

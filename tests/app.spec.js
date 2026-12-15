@@ -497,6 +497,61 @@ test('follows the graveside order, with Kaddish only when the minyan switch is o
   await expect(book).toContainText('תִּשְׁכְּבִי בְּשָׁלוֹם');
 });
 
+test('saves two people and opens each booklet again', async ({ page }) => {
+  async function make(name, gender, label, parent) {
+    await page.locator('#name').fill(name);
+    await page.getByRole('button', { name: gender }).click();
+    if (parent) {
+      await page.locator('.opt[data-k="father"]').click();
+      await page.locator('#father').fill(parent);
+    }
+    await page.locator('#next1').click();
+    await expect(page.locator('#s3')).toBeVisible();
+    await page.locator('#save-person').click();
+    await expect(page.locator('#ask-input')).toBeVisible();
+    await expect(page.locator('#ask-input')).toHaveValue(name);
+    await page.locator('#ask-input').fill(label);
+    await page.locator('#ask-ok').click();
+    await expect(page.locator('#save-person .he')).toHaveText('✓ נשמר');
+    await page.locator('#edit').click();
+    await expect(page.locator('#s1')).toBeVisible();
+  }
+  await expect(page.locator('#saved')).toBeHidden();
+  await page.locator('#marks').click();
+  await expect(page.locator('#marks-empty')).toBeVisible();
+  await expect(page.locator('#marks-empty')).toContainText('Make a booklet, then tap Save.');
+  await page.locator('#marks-x').click();
+  await make('דוד', 'זָכָר', 'אבא', 'יוסף');
+  await page.locator('#minyan').click();
+  await make('שרה', 'נְקֵבָה', 'אמא');
+  await expect(page.locator('#saved .saved-open')).toHaveCount(2);
+  await expect(page.locator('#saved .saved-label').first()).toHaveText('אמא');
+  await expect(page.locator('#saved .saved-name').first()).toHaveText('שרה');
+  await page.reload();
+  await expect(page.locator('#saved .saved-label')).toHaveText(['אמא', 'אבא']);
+  await page.locator('#saved .saved-open', { hasText: 'אבא' }).click();
+  await expect(page.locator('#s3')).toBeVisible();
+  await expect(page.locator('#book')).toContainText('תִּשְׁכַּב בְּשָׁלוֹם');
+  await expect(page.locator('#book')).toContainText('יוסף');
+  await expect(page.locator('#book')).not.toContainText('קַדִּישׁ יָתוֹם');
+  await page.locator('#edit').click();
+  await page.locator('#saved .saved-open', { hasText: 'אמא' }).click();
+  await expect(page.locator('#book')).toContainText('תִּשְׁכְּבִי בְּשָׁלוֹם');
+  await expect(page.locator('#book')).toContainText('קַדִּישׁ יָתוֹם');
+  await page.locator('#marks').click();
+  await expect(page.locator('#marks-list .saved-label')).toHaveText(['אמא', 'אבא']);
+  await page.locator('#marks-list .saved-row', { hasText: 'אבא' }).locator('.saved-x').click();
+  await expect(page.locator('#ask-text')).toContainText('Remove אבא?');
+  await page.locator('#ask-ok').click();
+  await expect(page.locator('#marks-list .saved-label')).toHaveText(['אמא']);
+  await page.locator('#marks-x').click();
+  await expect(page.locator('#save-person .he')).toHaveText('✓ נשמר');
+  await page.locator('#save-person').click();
+  await expect(page.locator('#ask')).toBeHidden();
+  await page.locator('#edit').click();
+  await expect(page.locator('#saved .saved-label')).toHaveText(['אמא']);
+});
+
 test('uses feminine grammar and repeats a letter that appears twice', async ({ page }) => {
   await page.locator('#name').fill('בֵּילָא בְּרָכָה');
   await page.getByRole('button', { name: 'נְקֵבָה' }).click();
@@ -604,7 +659,7 @@ test('manifest, icons, and guarded service worker are served', async ({ page }) 
   expect(swText).toContain('only-if-cached');
   expect(swText).toContain("request.method !== 'GET'");
   expect(swText).toContain('url.origin !== self.location.origin');
-  expect(swText).toContain("var CACHE = 'tehillim-v33';");
+  expect(swText).toContain("var CACHE = 'tehillim-v34';");
   expect(swText).toContain('self.skipWaiting()');
   expect(swText).toContain('self.clients.claim()');
   expect(swText).toContain("fetch(event.request, { cache: 'reload' })");

@@ -95,6 +95,29 @@ h2{font-size:calc(15.5px*var(--fs));margin:20px 0 6px}
 .minyan-sw[aria-pressed="true"]{background:#201e1d;color:#fff}
 .minyan-sw[aria-pressed="true"] .gloss{color:#efeae6}
 #s3 .minyan-sw{margin:0 0 12px}
+.appbar{position:sticky;top:0;z-index:6;display:flex;justify-content:flex-start;background:#f3f2f2;padding:2px 0 8px;margin:0}
+.mark-btn{width:48px;height:48px;padding:0;border:2px solid #201e1d;background:#fff;color:#201e1d;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mark-btn svg{width:22px;height:22px;display:block}
+.saved{margin:0 0 18px}
+.saved[hidden]{display:none}
+.saved-h{font-size:calc(14px*var(--fs));font-weight:700;color:#5e5a57;margin:0 0 8px}
+#s1 .saved-h .gloss{display:inline;margin-inline-start:6px;font-weight:400;text-align:right}
+.saved-row{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
+.saved-open{flex:1 1 auto;min-width:0;min-height:64px;padding:10px 14px;border:2px solid #201e1d;background:#fff;color:#201e1d;font-family:"David Libre",serif;text-align:right;cursor:pointer}
+.saved-label{display:block;font-size:calc(22px*var(--fs));font-weight:700;line-height:1.2}
+.saved-name{display:block;margin-top:2px;font-size:calc(15px*var(--fs));font-weight:400;color:#5e5a57;line-height:1.3}
+.saved-x{flex:none;width:44px;border:2px solid #201e1d;background:#fff;color:#201e1d;font:500 18px/1 system-ui,sans-serif;cursor:pointer}
+#save-person.is-saved{background:#201e1d;color:#fff}
+#save-person.is-saved .gloss{color:#efeae6}
+.ask-text{margin:0 0 12px;font-size:calc(18px*var(--fs));line-height:1.4}
+.ask-text .gloss{display:block;margin-top:4px}
+.ask-row{display:flex;gap:8px;margin:14px 0 8px}
+.ask-row .go{flex:1;margin:0;min-height:52px}
+.ask-row .back{flex:1;min-height:52px}
+.marks-empty{margin:8px 0 16px;font-size:calc(17px*var(--fs));line-height:1.45;color:#3f3b39}
+.marks-empty .gloss{display:block;margin-top:4px}
+#marks-pop .saved-row{margin-bottom:12px}
+#marks-title .gloss{display:inline;margin-inline-start:6px;font-size:14px;font-weight:400;color:#787471;font-family:system-ui,sans-serif}
 .txt .en2{display:inline;font-size:calc(12px*var(--fs));color:#777;font-weight:400}
 .txt{font-size:calc(18px*var(--fs));line-height:1.9;text-align:right;margin:0 0 10px}
 .big2{font-size:calc(19.5px*var(--fs));line-height:2}
@@ -217,7 +240,7 @@ input.t.bad{border-color:#b8250e} button:focus-visible,input:focus-visible,input
  @page{@bottom-center{content:counter(page);font-family:"David Libre",serif;font-size:11pt;color:#000}}
  html{direction:ltr !important;max-width:none !important;width:auto !important;background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
  body{direction:rtl !important;max-width:none !important;width:auto !important;background:#fff !important;color:#000 !important;margin:0 auto !important;padding:0 !important}
- #splash,#s1,.fsbar,.editbar,.skip,#printpdf,#info-pop,button{display:none !important}
+ #splash,#s1,.fsbar,.editbar,.skip,#printpdf,#info-pop,.appbar,#marks-pop,#ask,button{display:none !important}
  .screen,#s3,#s3.on,#book{direction:rtl !important;display:block !important;width:100% !important;max-width:none !important;margin-left:auto !important;margin-right:auto !important;padding-left:0 !important;padding-right:0 !important;float:none !important;position:static !important;left:auto !important;right:auto !important;transform:none !important;background:#fff}
  .cover{break-after:page;page-break-after:always;box-sizing:border-box;height:250mm;margin:2mm 0 0;padding:0;border:0;background:#fff;text-align:center;position:relative;color:#1c1c1c}
  .cover .frame{display:block;position:absolute;inset:10mm 8mm 12mm;border:0.45pt solid #222;background:transparent;padding:0}
@@ -254,7 +277,9 @@ input.t.bad{border-color:#b8250e} button:focus-visible,input:focus-visible,input
   <p class="splash-ded">הוקדש לעילוי נשמת הרב דוד יעיש בן אסתר</p>
  </div>
 </div>
+<header class="appbar"><button type="button" id="marks" class="mark-btn" aria-label="שמורים / Saved" aria-expanded="false" aria-controls="marks-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button></header>
 <section id="s1" class="screen on">
+ <div id="saved" class="saved" hidden><div class="saved-h"><span class="he">שמורים</span><span class="gloss" dir="ltr">Saved</span></div><div id="saved-list"></div></div>
  <div class="ttl"><span class="he">לְעִלּוּי נִשְׁמַת</span><span class="gloss" dir="ltr">In Memory Of</span></div>
  <label class="f" id="name-lab" for="name"><span class="he">שם הנפטר</span><span class="gloss" dir="ltr">Deceased's Name</span></label>
  <div class="iname"><input class="t" id="name" type="text" placeholder="דָּוִד יָעִישׁ"><button type="button" class="hebkey" data-for="name" aria-label="מקלדת עברית / Hebrew keyboard" title="מקלדת עברית / Hebrew keyboard">א</button></div>
@@ -282,9 +307,24 @@ input.t.bad{border-color:#b8250e} button:focus-visible,input:focus-visible,input
  <button class="go" id="next1"><span class="he">לַתְּהִלִּים</span><span class="gloss" dir="ltr">Begin Tehillim</span></button>
  <div class="err" id="e-next"></div>
 </section>
-<section id="s3" class="screen"><button type="button" class="printbtn" id="printpdf"><span class="he">הורדת PDF / הדפסה</span><span class="gloss" dir="ltr">Download PDF / Print</span></button><button type="button" id="minyan-book" class="minyan-sw" aria-pressed="false"><span class="he">במניין</span><span class="gloss" dir="ltr">With a minyan</span></button><div class="skip"><label for="jump">מעבר לפרק</label><select id="jump" aria-label="מעבר לפרק"><option value="">בחרו קטע…</option></select></div><div id="book"></div></section>
+<section id="s3" class="screen"><button type="button" class="printbtn" id="printpdf"><span class="he">הורדת PDF / הדפסה</span><span class="gloss" dir="ltr">Download PDF / Print</span></button><button type="button" id="save-person" class="printbtn"><span class="he">שמור</span><span class="gloss" dir="ltr">Save</span></button><button type="button" id="minyan-book" class="minyan-sw" aria-pressed="false"><span class="he">במניין</span><span class="gloss" dir="ltr">With a minyan</span></button><div class="skip"><label for="jump">מעבר לפרק</label><select id="jump" aria-label="מעבר לפרק"><option value="">בחרו קטע…</option></select></div><div id="book"></div></section>
 <div class="fsbar" aria-label="גודל הכתב"><button id="minus" aria-label="הקטן">א−</button><button id="plus" aria-label="הגדל">א+</button></div>
 <div class="editbar" id="editbar" style="display:none"><button id="edit">✎ עריכה</button></div>
+<div id="marks-pop" class="info-pop" hidden>
+ <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="marks-title">
+  <div class="info-top"><h2 id="marks-title">שמורים <span class="gloss" dir="ltr">Saved</span></h2><button type="button" class="info-x" id="marks-x" aria-label="סגור">✕</button></div>
+  <p id="marks-empty" class="marks-empty" hidden><span class="he">הכינו חוברת, ואז לחצו שמור.</span><span class="gloss" dir="ltr">Make a booklet, then tap Save.</span></p>
+  <div id="marks-list"></div>
+ </div>
+</div>
+<div id="ask" class="info-pop" hidden>
+ <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+  <div class="info-top"><h2 id="ask-title"></h2><button type="button" class="info-x" id="ask-x" aria-label="סגור">✕</button></div>
+  <p id="ask-text" class="ask-text" hidden></p>
+  <input id="ask-input" class="t" type="text" maxlength="40" hidden>
+  <div class="ask-row"><button type="button" id="ask-ok" class="go"></button><button type="button" id="ask-no" class="back"></button></div>
+ </div>
+</div>
 <div id="info-pop" class="info-pop" hidden>
  <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
   <div class="info-top"><h2 id="info-title">שם האב או שם האם?</h2><button type="button" class="info-x" id="info-x" aria-label="סגור">✕</button></div>
@@ -475,6 +515,34 @@ function paintG(){[].forEach.call($('gender').children,function(b){b.classList.t
 function paintMinyan(){var on=S.minyan==='1';['minyan','minyan-book'].forEach(function(id){var b=$(id);if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');});}
 function toggleMinyan(){S.minyan=S.minyan==='1'?'':'1';save();paintMinyan();if($('s3').classList.contains('on'))renderBook();}
 $('minyan').onclick=toggleMinyan;$('minyan-book').onclick=toggleMinyan;paintMinyan();
+var PEOPLE='thl-people';
+function loadPeople(){try{var a=JSON.parse(localStorage.getItem(PEOPLE)||'[]');if(!Array.isArray(a))return [];return a.filter(function(p){return p&&typeof p.name==='string'&&p.name&&(p.gender==='m'||p.gender==='f');});}catch(e){return [];}}
+function storePeople(a){try{localStorage.setItem(PEOPLE,JSON.stringify(a));}catch(e){}}
+function samePerson(p){return p.name===clean(S.name)&&p.title===clean(S.title)&&p.gender===S.gender&&p.opt===S.opt&&(p.father||'')===clean(S.father)&&(p.mother||'')===clean(S.mother);}
+function paintSave(){var b=$('save-person');if(!b)return;var on=loadPeople().some(samePerson);b.classList.toggle('is-saved',on);setText(b.querySelector('.he'),on?'✓ נשמר':'שמור');setText(b.querySelector('.gloss'),on?'Saved':'Save');}
+function fillRow(list,p){var row=document.createElement('div');row.className='saved-row';var open=document.createElement('button');open.type='button';open.className='saved-open';var lab=document.createElement('span');lab.className='saved-label';lab.textContent=p.label||p.name;open.appendChild(lab);if((p.label||p.name)!==p.name){var sub=document.createElement('span');sub.className='saved-name';sub.textContent=p.name;open.appendChild(sub);}open.addEventListener('click',function(){openPerson(p);});var x=document.createElement('button');x.type='button';x.className='saved-x';x.setAttribute('aria-label','הסר '+ (p.label||p.name));x.textContent='✕';x.addEventListener('click',function(){askRemove(p);});row.appendChild(open);row.appendChild(x);list.appendChild(row);}
+function paintSaved(){var box=$('saved'),list=$('saved-list');if(!box||!list)return;var people=loadPeople();list.textContent='';if(!people.length){box.hidden=true;return;}box.hidden=false;people.forEach(function(p){fillRow(list,p);});}
+function paintMarks(){var list=$('marks-list'),empty=$('marks-empty');if(!list)return;var people=loadPeople();list.textContent='';empty.hidden=!!people.length;people.forEach(function(p){fillRow(list,p);});}
+function openMarks(){paintMarks();var pop=$('marks-pop');pop.hidden=false;pop.classList.add('on');$('marks').setAttribute('aria-expanded','true');$('marks-x').focus();}
+function closeMarks(){var pop=$('marks-pop');if(pop.hidden)return;pop.classList.remove('on');pop.hidden=true;$('marks').setAttribute('aria-expanded','false');}
+function openPerson(p){closeMarks();closeAsk();['title','name','father','mother'].forEach(function(k){S[k]=clean(p[k]||'');var el=$(k);if(el)el.value=S[k];});S.gender=(p.gender==='f')?'f':'m';S.opt=['name','father','mother','both'].indexOf(p.opt)>=0?p.opt:'name';S.minyan=p.minyan==='1'?'1':'';save();paintG();paintMinyan();renderOpts();if(!nameFor(S.opt))return;renderBook();show('s3');}
+function closeAsk(){var pop=$('ask');if(!pop||pop.hidden)return;pop.classList.remove('on');pop.hidden=true;}
+var askMode=null, askPerson=null;
+function openAsk(){var pop=$('ask');pop.hidden=false;pop.classList.add('on');}
+function askSave(){askMode='save';askPerson=null;$('ask-title').textContent='שמור';$('ask-text').hidden=true;$('ask-input').hidden=false;$('ask-input').value=clean(S.name);setText($('ask-ok').querySelector('.he')||$('ask-ok'),'');$('ask-ok').innerHTML='<span class="he">שמור</span><span class="gloss" dir="ltr">Save</span>';$('ask-no').textContent='ביטול';openAsk();$('ask-input').focus();$('ask-input').select();}
+function askRemove(p){askMode='remove';askPerson=p;$('ask-title').textContent='';$('ask-input').hidden=true;var t=$('ask-text');t.hidden=false;t.textContent='';var he=document.createElement('span');he.className='he';he.textContent='להסיר את '+(p.label||p.name)+'?';var en=document.createElement('span');en.className='gloss';en.dir='ltr';en.textContent='Remove '+(p.label||p.name)+'?';t.appendChild(he);t.appendChild(en);$('ask-ok').textContent='הסר';$('ask-no').textContent='ביטול';openAsk();$('ask-no').focus();}
+function commitAsk(){if(askMode==='save'){var label=clean($('ask-input').value)||clean(S.name);if(!label)return;var people=loadPeople().filter(function(p){return !samePerson(p);});people.unshift({id:String(Date.now()),label:label,title:clean(S.title),name:clean(S.name),gender:S.gender,father:clean(S.father),mother:clean(S.mother),opt:S.opt,minyan:S.minyan==='1'?'1':''});storePeople(people);closeAsk();paintSave();paintSaved();}else if(askMode==='remove'&&askPerson){storePeople(loadPeople().filter(function(p){return p.id!==askPerson.id;}));closeAsk();paintSave();paintSaved();paintMarks();}}
+$('save-person').onclick=function(){var people=loadPeople(),hit=null;people.forEach(function(p){if(samePerson(p))hit=p;});if(hit){if((hit.minyan||'')!==(S.minyan==='1'?'1':'')){hit.minyan=S.minyan==='1'?'1':'';storePeople(people);}paintSave();return;}askSave();};
+$('marks').onclick=function(){if($('marks-pop').hidden)openMarks();else closeMarks();};
+$('marks-x').onclick=closeMarks;
+$('marks-pop').addEventListener('click',function(e){if(e.target===$('marks-pop'))closeMarks();});
+$('ask-ok').onclick=commitAsk;
+$('ask-no').onclick=closeAsk;
+$('ask-x').onclick=closeAsk;
+$('ask').addEventListener('click',function(e){if(e.target===$('ask'))closeAsk();});
+$('ask-input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();commitAsk();}});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('ask').hidden){closeAsk();return;}if(!$('marks-pop').hidden)closeMarks();});
+paintSaved();
 [].forEach.call($('gender').children,function(b){b.onclick=function(){S.gender=b.dataset.g;paintG();$('gender').classList.remove('bad');showErr('e-gender','');renderOpts();}});paintG();
 [].forEach.call($('opts').querySelectorAll('button.opt'),function(b){b.onclick=function(){S.opt=S.opt===b.dataset.k?'name':b.dataset.k;save();renderOpts();var input=document.querySelector('.slot[data-slot="'+S.opt+'"] input');if(input)input.focus();};});
 renderOpts();
@@ -495,7 +563,7 @@ $('next1').onclick=function(){closeHkb();
  ['title','name','father','mother'].forEach(function(k){S[k]=clean(S[k]);});
  if(!nameFor(S.opt)){renderOpts();var input=document.querySelector('.slot[data-slot="'+S.opt+'"] input');if(input)input.focus();return;}
  save();renderBook();show('s3');};
-$('edit').onclick=function(){renderOpts();show('s1');};
+$('edit').onclick=function(){renderOpts();show('s1');paintSaved();};
 $('printpdf').onclick=function(){
  var name=document.querySelector('.cover .big');
  var prev=document.title;
@@ -535,7 +603,7 @@ function renderBook(){var f=S.gender==='f',spell=nameFor(S.opt),full=withTitle(s
  h+='<div class="sub">כְּשֶׁיּוֹצְאִים מִן הַקֶּבֶר אוֹמְרִים<span class="en2">As you leave the grave, say</span></div><p class="txt big2 keep">'+(f?'תִּשְׁכְּבִי בְּשָׁלוֹם':'תִּשְׁכַּב בְּשָׁלוֹם')+' עַד בֹּא מְנַחֵם מַשְׁמִיעַ שָׁלוֹם.</p>';
  h+=note('לפני היציאה נוהגים לתלוש מעט עשב ולהשליכו מעבר לכתף.','Before leaving, it is customary to pluck some grass and throw it over your shoulder.');
  h+=note('לאחר היציאה מתחום בית העלמין, נוטלים ידיים.','After leaving the cemetery area, wash your hands.');
- $('book').innerHTML=h; document.title='תהילים — '+full;buildJump();}
+ $('book').innerHTML=h; document.title='תהילים — '+full;buildJump();paintSave();}
 window.__thl={S:S,letters:letters,nameFor:nameFor,valid:valid};
 })();
 
